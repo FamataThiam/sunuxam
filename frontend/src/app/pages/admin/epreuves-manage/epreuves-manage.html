@@ -1,0 +1,124 @@
+<div class="p-8">
+
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-3xl font-extrabold text-gray-900">Gestion des épreuves</h1>
+      <p class="text-gray-500 mt-1">Ajoutez des épreuves aux concours existants</p>
+    </div>
+    <button (click)="openModal()" [disabled]="concoursListe().length === 0"
+            class="px-5 py-2.5 rounded-xl text-white font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg shadow-blue-500/30 hover:shadow-xl hover:scale-105 transition-all disabled:opacity-50 flex items-center gap-2">
+      <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Nouvelle épreuve
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-20">
+      <div class="spinner"></div>
+    </div>
+  } @else if (concoursListe().length === 0) {
+    <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+      <p class="text-gray-500">Créez d'abord un concours avant d'ajouter des épreuves.</p>
+    </div>
+  } @else {
+
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+      @for (concours of concoursListe(); track concours.id) {
+        <button (click)="selectConcours(concours.id)"
+                class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors"
+                [class.tab-active]="selectedConcoursId() === concours.id">
+          {{ concours.titre }}
+        </button>
+      }
+    </div>
+
+    @if (epreuvesListe().length === 0) {
+      <div class="text-center py-16 bg-white rounded-2xl border border-gray-100">
+        <p class="text-gray-500">Aucune épreuve pour ce concours.</p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-gray-50 border-b border-gray-100">
+            <tr>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Épreuve</th>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Coefficient</th>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Durée</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            @for (epreuve of epreuvesListe(); track epreuve.id) {
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ epreuve.nomEpreuve }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ epreuve.coefficient }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ epreuve.duree }} min</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+
+  @if (isModalOpen()) {
+    <div class="modal-overlay fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" (click)="closeModal()">
+      <div class="modal-content bg-white rounded-3xl shadow-2xl max-w-md w-full" (click)="$event.stopPropagation()">
+        <div class="p-6 sm:p-8">
+          <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-bold text-gray-900">Nouvelle épreuve</h2>
+            <button (click)="closeModal()" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <form (ngSubmit)="onSubmit()" #epreuveForm="ngForm" class="space-y-4">
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Concours</label>
+              <select name="concoursId" [(ngModel)]="newEpreuve.concoursId" required
+                      class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all">
+                @for (concours of concoursListe(); track concours.id) {
+                  <option [value]="concours.id">{{ concours.titre }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Nom de l'épreuve</label>
+              <input type="text" name="nomEpreuve" [(ngModel)]="newEpreuve.nomEpreuve" required
+                     class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all"
+                     placeholder="Mathématiques" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Coefficient</label>
+                <input type="number" name="coefficient" [(ngModel)]="newEpreuve.coefficient" required min="0.5" step="0.5"
+                       class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" />
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Durée (min)</label>
+                <input type="number" name="duree" [(ngModel)]="newEpreuve.duree" required min="1"
+                       class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all" />
+              </div>
+            </div>
+
+            <button type="submit" [disabled]="!epreuveForm.valid || isSaving()"
+                    class="w-full py-3 rounded-xl text-white font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg shadow-blue-500/30 hover:shadow-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 mt-2">
+              @if (isSaving()) {
+                <span class="btn-spinner"></span>
+                Ajout...
+              } @else {
+                Ajouter l'épreuve
+              }
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+</div>

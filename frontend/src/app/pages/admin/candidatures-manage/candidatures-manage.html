@@ -1,0 +1,82 @@
+<div class="p-8">
+
+  <div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900">Gestion des candidatures</h1>
+    <p class="text-gray-500 mt-1">Consultez et traitez les dossiers de candidature</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-20">
+      <div class="spinner"></div>
+    </div>
+  } @else if (concoursListe().length === 0) {
+    <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+      <p class="text-gray-500">Aucun concours disponible.</p>
+    </div>
+  } @else {
+
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+      @for (concours of concoursListe(); track concours.id) {
+        <button (click)="selectConcours(concours.id)"
+                class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors"
+                [class.tab-active]="selectedConcoursId() === concours.id">
+          {{ concours.titre }}
+        </button>
+      }
+    </div>
+
+    @if (candidaturesListe().length === 0) {
+      <div class="text-center py-16 bg-white rounded-2xl border border-gray-100">
+        <p class="text-gray-500">Aucune candidature pour ce concours.</p>
+      </div>
+    } @else {
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <table class="w-full">
+          <thead class="bg-gray-50 border-b border-gray-100">
+            <tr>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Candidat</th>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Date soumission</th>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Statut actuel</th>
+              <th class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100">
+            @for (candidature of candidaturesListe(); track candidature.id) {
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-6 py-4 font-medium text-gray-900">{{ candidature.candidatNomComplet }}</td>
+                <td class="px-6 py-4 text-sm text-gray-600">{{ candidature.dateSoumission | date:'dd MMM yyyy HH:mm' }}</td>
+                <td class="px-6 py-4">
+                  <span class="px-3 py-1 rounded-full text-xs font-semibold" [ngClass]="getStatutColor(candidature.statut)">
+                    {{ getLabel(candidature.statut) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4">
+                  @if (!isFinal(candidature.statut)) {
+                    <div class="flex gap-2">
+                      <button
+                        (click)="avancerStatut(candidature)"
+                        [disabled]="updatingId() === candidature.id"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-50"
+                      >
+                        → {{ getNextLabel(candidature.statut) }}
+                      </button>
+                      <button
+                        (click)="refuser(candidature)"
+                        [disabled]="updatingId() === candidature.id"
+                        class="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors disabled:opacity-50"
+                      >
+                        Refuser
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="text-xs text-gray-400 italic">Traitement terminé</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+</div>

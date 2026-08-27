@@ -1,0 +1,103 @@
+<div class="p-8">
+
+  <div class="mb-8">
+    <h1 class="text-3xl font-extrabold text-gray-900">Saisie des notes</h1>
+    <p class="text-gray-500 mt-1">Attribuez les notes des candidats par épreuve</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center py-20">
+      <div class="spinner"></div>
+    </div>
+  } @else if (concoursListe().length === 0) {
+    <div class="text-center py-20 bg-white rounded-2xl border border-gray-100">
+      <p class="text-gray-500">Aucun concours disponible.</p>
+    </div>
+  } @else {
+
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+      @for (concours of concoursListe(); track concours.id) {
+        <button (click)="selectConcours(concours.id)"
+                class="tab-btn px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors"
+                [class.tab-active]="selectedConcoursId() === concours.id">
+          {{ concours.titre }}
+        </button>
+      }
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <div class="lg:col-span-1 bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-gray-100">
+          <h3 class="font-semibold text-gray-900">Candidats</h3>
+        </div>
+        <div class="divide-y divide-gray-100 max-h-[500px] overflow-y-auto">
+          @if (candidaturesListe().length === 0) {
+            <p class="text-gray-500 text-sm p-5">Aucune candidature.</p>
+          }
+          @for (candidature of candidaturesListe(); track candidature.id) {
+            <button (click)="selectCandidature(candidature)"
+                    class="w-full text-left px-5 py-3.5 hover:bg-gray-50 transition-colors"
+                    [class.bg-blue-50]="selectedCandidature()?.id === candidature.id">
+              <p class="font-medium text-gray-900 text-sm">{{ candidature.candidatNomComplet }}</p>
+              <p class="text-xs text-gray-500 mt-0.5">{{ candidature.statut }}</p>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="lg:col-span-2">
+        @if (!selectedCandidature()) {
+          <div class="bg-white rounded-2xl border border-gray-100 h-full flex items-center justify-center py-20">
+            <p class="text-gray-400">Sélectionnez un candidat pour saisir ses notes</p>
+          </div>
+        } @else {
+          <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <h3 class="font-bold text-gray-900 text-lg mb-1">{{ selectedCandidature()?.candidatNomComplet }}</h3>
+            <p class="text-sm text-gray-500 mb-6">Notes par épreuve</p>
+
+            @if (notesListe().length > 0) {
+              <div class="space-y-2 mb-6">
+                @for (note of notesListe(); track note.id) {
+                  <div class="flex items-center justify-between px-4 py-3 bg-gray-50 rounded-xl">
+                    <span class="text-sm font-medium text-gray-700">{{ note.epreuveNom }}</span>
+                    <span class="text-sm font-bold text-blue-700">{{ note.valeurNote }}/20</span>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (epreuvesListe().length === 0) {
+              <p class="text-gray-500 text-sm">Aucune épreuve définie pour ce concours.</p>
+            } @else {
+              <form (ngSubmit)="onSubmitNote()" #noteFormRef="ngForm" class="flex items-end gap-3 pt-4 border-t border-gray-100">
+                <div class="flex-1">
+                  <label class="block text-xs font-medium text-gray-700 mb-1.5">Épreuve</label>
+                  <select name="epreuveId" [(ngModel)]="noteForm.epreuveId" required
+                          class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm">
+                    @for (epreuve of epreuvesListe(); track epreuve.id) {
+                      <option [value]="epreuve.id">{{ epreuve.nomEpreuve }}</option>
+                    }
+                  </select>
+                </div>
+                <div class="w-28">
+                  <label class="block text-xs font-medium text-gray-700 mb-1.5">Note /20</label>
+                  <input type="number" name="valeurNote" [(ngModel)]="noteForm.valeurNote" required min="0" max="20" step="0.5"
+                         class="w-full px-3 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition-all text-sm" />
+                </div>
+                <button type="submit" [disabled]="!noteFormRef.valid || isSaving()"
+                        class="px-5 py-2.5 rounded-xl text-white font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 shadow-lg shadow-blue-500/30 hover:shadow-xl transition-all disabled:opacity-50 text-sm">
+                  @if (isSaving()) {
+                    <span class="btn-spinner"></span>
+                  } @else {
+                    Enregistrer
+                  }
+                </button>
+              </form>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

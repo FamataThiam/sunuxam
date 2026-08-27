@@ -1,0 +1,12 @@
+<app-toast-container />
+<app-navbar />
+
+<div class="flex flex-col min-h-screen">
+  <main class="flex-1 pt-16">
+    <router-outlet />
+  </main>
+
+  @if (!isAdminRoute()) {
+    <app-footer />
+  }
+</div>

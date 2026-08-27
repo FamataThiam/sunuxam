@@ -1,0 +1,18 @@
+.sidebar-active {
+  background-color: rgba(59, 130, 246, 0.15) !important;
+  color: white !important;
+}
+
+.sidebar-active span {
+  background-color: #3b82f6 !important;
+}
+
+.sidebar-link {
+  position: relative;
+}
+
+.sidebar-active {
+  background-color: rgb(239 246 255) !important;
+  color: rgb(29 78 216) !important;
+  font-weight: 600;
+}

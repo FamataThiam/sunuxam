@@ -1,0 +1,93 @@
+<nav class="fixed top-0 left-0 right-0 z-40 backdrop-blur-lg bg-white/80 border-b border-gray-200/50 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+
+      <a routerLink="/" class="flex items-center gap-2 group">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-105 transition-transform">
+          <span class="text-white font-bold text-lg">S</span>
+        </div>
+        <span class="text-xl font-bold bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">SunuXam</span>
+      </a>
+
+      <div class="hidden md:flex items-center gap-1">
+        @if (authService.isAuthenticated()) {
+        <a routerLink="/" routerLinkActive="text-blue-700 bg-blue-50" [routerLinkActiveOptions]="{exact: true}"
+           class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">
+          Accueil
+        </a>
+    }
+            @if (authService.isAuthenticated()) {
+        <a routerLink="/concours" routerLinkActive="text-blue-700 bg-blue-50"
+            class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">
+            Concours
+        </a>
+        }
+
+        @if (authService.isAuthenticated()) {
+          @if (authService.isAdmin()) {
+            <a routerLink="/admin/dashboard" routerLinkActive="text-blue-700 bg-blue-50"
+               class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">
+              Tableau de bord
+            </a>
+          } @else {
+            <a routerLink="/candidat/dashboard" routerLinkActive="text-blue-700 bg-blue-50"
+               class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 hover:bg-blue-50 transition-colors">
+              Mon espace
+            </a>
+          }
+        }
+      </div>
+
+      <div class="hidden md:flex items-center gap-3">
+        @if (authService.isAuthenticated()) {
+          <span class="text-sm text-gray-600">
+            Bonjour, <span class="font-semibold text-gray-900">{{ authService.currentUser()?.prenom }}</span>
+          </span>
+          <button (click)="logout()"
+                  class="px-4 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors">
+            Déconnexion
+          </button>
+        } @else {
+          <a routerLink="/login" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-blue-700 transition-colors">
+            Connexion
+          </a>
+          <a routerLink="/register"
+             class="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:shadow-lg hover:shadow-blue-500/30 hover:scale-105 transition-all">
+            S'inscrire
+          </a>
+        }
+      </div>
+
+      <button (click)="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors">
+        <svg class="w-6 h-6 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          @if (!mobileMenuOpen()) {
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          } @else {
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          }
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <div class="md:hidden mobile-menu bg-white border-t border-gray-200 px-4 py-3 space-y-1">
+      <a routerLink="/" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50">Accueil</a>
+     @if (authService.isAuthenticated()) {
+  <a routerLink="/concours" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50">Concours</a>
+}
+
+      @if (authService.isAuthenticated()) {
+        @if (authService.isAdmin()) {
+          <a routerLink="/admin/dashboard" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50">Tableau de bord</a>
+        } @else {
+          <a routerLink="/candidat/dashboard" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50">Mon espace</a>
+        }
+        <button (click)="logout(); toggleMobileMenu()" class="w-full text-left px-4 py-2 rounded-lg text-red-600 hover:bg-red-50">Déconnexion</button>
+      } @else {
+        <a routerLink="/login" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-gray-700 hover:bg-blue-50">Connexion</a>
+        <a routerLink="/register" (click)="toggleMobileMenu()" class="block px-4 py-2 rounded-lg text-white bg-gradient-to-r from-blue-600 to-indigo-600 text-center font-semibold">S'inscrire</a>
+      }
+    </div>
+  }
+</nav>

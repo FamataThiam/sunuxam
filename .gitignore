@@ -1,0 +1,16 @@
+# ==== Backend (Spring Boot / Maven) ====
+**/target/
+**/uploads/
+**/*.iml
+backend/**/.idea/
+
+# ==== Frontend (Angular) ====
+**/node_modules/
+**/dist/
+**/.angular/
+**/*.log
+
+# ==== Général ====
+.DS_Store
+Thumbs.db
+.vscode/
